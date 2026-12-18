@@ -1,5 +1,4 @@
 import sys
-import time
 input_file = "d09_test.txt"
 # input_file = "d09_test2.txt"
 if len(sys.argv) > 1:
@@ -131,6 +130,75 @@ class Board:
                 new_row.append(col)
             new_board.board.append(new_row)
         return new_board
+      
+    def stack_solve(self, x, y):
+        left_stack = []
+        right_stack = []
+        up_stack = []
+        down_stack = []
+        self.place(x, y, self.board[y][x][0])
+        
+        if x > 0:
+            left_stack.append((x - 1, y))
+        if x < (self.width - 1):
+            right_stack.append((x + 1, y))
+        if y > 0:
+            up_stack.append((x, y - 1))
+        if y < (self.height - 1):
+            down_stack.append((x, y + 1))
+        
+        while left_stack or right_stack or up_stack or down_stack:
+            print(sum([len(left_stack) + len(right_stack) + len(up_stack) + len(down_stack)]))
+            while left_stack:
+                x, y = left_stack.pop()
+                if isinstance(self.board[y][x], list) and len(self.board[y][x]) == 1:
+                    if not self.place(x, y, self.board[y][x][0]):
+                        return False
+                    if x > 0:
+                        left_stack.append((x - 1, y))
+                    if y > 0:
+                        up_stack.append((x, y - 1))
+                    if y < (self.height - 1):
+                        down_stack.append((x, y + 1))
+                    
+            while right_stack:
+                x, y = right_stack.pop()
+                if isinstance(self.board[y][x], list) and len(self.board[y][x]) == 1:
+                    if not self.place(x, y, self.board[y][x][0]):
+                        return False
+                    if x < (self.width - 1):
+                        right_stack.append((x + 1, y))
+                    if y > 0:
+                        up_stack.append((x, y - 1))
+                    if y < (self.height - 1):
+                        down_stack.append((x, y + 1))
+                    
+            while up_stack:
+                x, y = up_stack.pop()
+                if isinstance(self.board[y][x], list) and len(self.board[y][x]) == 1:
+                    if not self.place(x, y, self.board[y][x][0]):
+                        return False
+                    if x > 0:
+                        left_stack.append((x - 1, y))
+                    if x < (self.width - 1):
+                        right_stack.append((x + 1, y))
+                    if y > 0:
+                        up_stack.append((x, y - 1))
+
+                    
+            while down_stack:
+                x, y = down_stack.pop()
+                if isinstance(self.board[y][x], list) and len(self.board[y][x]) == 1:
+                    if not self.place(x, y, self.board[y][x][0]):
+                        return False
+                    if x > 0:
+                        left_stack.append((x - 1, y))
+                    if x < (self.width - 1):
+                        right_stack.append((x + 1, y))
+                    if y < (self.height - 1):
+                        down_stack.append((x, y + 1))
+        
+        return True
     
     def solve(self):
         changed = True
@@ -148,8 +216,8 @@ class Board:
                             # return False
         return True
     
-    def check(self, x_i=-1, y_i=-1):
-        next_x, next_y = (x_i, y_i)
+    def check(self):
+        next_x, next_y = (-1, -1)
         covered = [[False for el in row] for row in self.board]
         for y in range(self.height):
             for x in range(self.width):
@@ -169,40 +237,40 @@ class Board:
         else:
             next_y += 1
 
-        # try:
-        while not covered[next_y][next_x]:
-            covered[next_y][next_x] = True
-            trace = self.board[next_y][next_x]
-            if isinstance(trace, list):
-                return True
+        try:
+            while not covered[next_y][next_x]:
+                covered[next_y][next_x] = True
+                trace = self.board[next_y][next_x]
 
-            if next_y > last_y:
-                last_x, last_y = (next_x, next_y)
-                next_x, next_y = directions["down"][trace](next_x, next_y)
-            elif next_y < last_y:
-                last_x, last_y = (next_x, next_y)
-                next_x, next_y = directions["up"][trace](next_x, next_y)
-            elif next_x > last_x:
-                last_x, last_y = (next_x, next_y)
-                next_x, next_y = directions["right"][trace](next_x, next_y)
-            elif next_x < last_x:
-                last_x, last_y = (next_x, next_y)
-                next_x, next_y = directions["left"][trace](next_x, next_y)
-        # except Exception as e:
-            # print(e)
-            # size = 5
-            # print("Try catch")
-            # print(next_x, next_y)
-            # for y in range(next_y - size // 2, next_y + size // 2 + 1):
-                # for x in range(next_x - size // 2, next_x + size // 2 + 1):
-                    # print(self.board[y][x], end="")
-                # print()
-            # exit()
+                if next_y > last_y:
+                    last_x, last_y = (next_x, next_y)
+                    next_x, next_y = directions["down"][trace](next_x, next_y)
+                elif next_y < last_y:
+                    last_x, last_y = (next_x, next_y)
+                    next_x, next_y = directions["up"][trace](next_x, next_y)
+                elif next_x > last_x:
+                    last_x, last_y = (next_x, next_y)
+                    next_x, next_y = directions["right"][trace](next_x, next_y)
+                elif next_x < last_x:
+                    last_x, last_y = (next_x, next_y)
+                    next_x, next_y = directions["left"][trace](next_x, next_y)
+        except Exception as e:
+            print(e)
+            size = 5
+            print("Try catch")
+            print(next_x, next_y)
+            for y in range(next_y - size // 2, next_y + size // 2 + 1):
+                for x in range(next_x - size // 2, next_x + size // 2 + 1):
+                    print(self.board[y][x], end="")
+                print()
+            exit()
+        
         return sum([sum(row) for row in covered]) == self.width * self.height
         
     def square_filter(self):
         for y in range(self.height - 1):
             for x in range(self.width - 1):
+                                            # ["|", "-", "F", "7", "L", "J"]
                 if self.board[y][x] == "F" and self.board[y + 1][x] == "L":
                     self.filter(x + 1, y,     ["|", "-", "F", "L", "J"])
                     self.filter(x + 1, y + 1, ["|", "-", "F", "7", "L"])
@@ -215,56 +283,33 @@ class Board:
                 if self.board[y + 1][x + 1] == "J" and self.board[y][x + 1] == "7":
                     self.filter(x, y,         ["|", "-", "7", "L", "J"])
                     self.filter(x, y + 1,     ["|", "-", "F", "7", "J"])
-    
-
-    def cycle_filter(self):
-        unchanged = True
-        while unchanged:
-            unchanged = False
-            for y in range(self.height):
-                for x in range(self.width):
-                    if len(self.board[y][x]) == 1:
-                        continue
-                    for el in self.board[y][x]:
-                        nb = self.copy()
-                        nb.place(x, y, el)
-                        if not nb.solve() or not nb.check(x, y):
-                            fl = [trace for trace in self.board[y][x]]
-                            fl.pop(fl.index(el))
-                            print(self.board[y][x], fl)
-                            self.filter(x, y, fl)
-                            if not self.solve():
-                                return False
-                            unchanged = True
-                            break
-                        
-        return True
-
+                    
     def deep_solve(self):
         boards = [self]
-        loops = 0
-        clock = [0, 0, 0, 0]
         while boards:
             self = boards.pop()
+            # self.solve()
+            # return self
             if not self.solve():
                 continue
             self.square_filter()
-            if not self.cycle_filter():
-                print(self)
-                continue
             if not self.solve():
                 continue
+            print()
+            print(self)
+            print(sum([sum([sum([len(el) if isinstance(row, list) else 0]) for el in row]) for row in self.board]))
             finished = True
-            for y in range(self.height):
-                for x in range(self.width):
-                    if len(self.board[y][x]) > 1:
-                        finished = False
-                        for el in self.board[y][x]:
-                            boards.append(self.copy())
-                            boards[-1].place(x, y, el)
-                            
-                            if not boards[-1].check(x, y):
-                                boards.pop()
+            for dof in range(2, 7):
+                for y in range(self.height):
+                    for x in range(self.width):
+                        if len(self.board[y][x]) == dof:
+                        # if len(self.board[y][x]) > 1:
+                            finished = False
+                            for el in self.board[y][x]:
+                                boards.append(self.copy())
+                                boards[-1].place(x, y, el)
+                            break
+                    if finished == False:
                         break
                 if finished == False:
                     break
@@ -273,7 +318,7 @@ class Board:
                 return self
                 
     def __str__(self):
-        return "\n".join(["".join([s if isinstance(s, str) else str(len(s)) for s in row]) for row in self.board]) + "\n"
+        return "\n".join([",".join([s if isinstance(s, str) else str(len(s)) for s in row]) for row in self.board]) + "\n"
     
 
 board = Board()
@@ -281,7 +326,14 @@ board.initialise(initial_board)
 debug()
 debug(board)
 debug()
+# board.solve()
 final_board = board.deep_solve()
 debug(board)
 
 print(final_board.print_time())
+
+# print(resolved_board)
+
+#extra filters:
+# F7 squares should be filtered out
+# LJ

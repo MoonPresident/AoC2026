@@ -5,220 +5,165 @@ if len(sys.argv) > 1:
     input_file = sys.argv[1]
 input_data = open("data/" + input_file).read().split("\n")
 
-iters = 0
 
-
-class Range:
-    def __init__(self, l, u):
-        self.l = l
-        self.u = u
+def merge(self, other):
+    self[0] = min(self[0], other[0])
+    self[1] = max(self[1], other[1])
     
-    def __sub__(self, v):
-        return Range(self.l - v, self.u - v)
-        
-    def __rsub__(self, v):
-        return Range(v - self.u, v - self.l)
-        
-    def __lt__(self, other):
-        if isinstance(other, int):
-            return self.u < other
-        return self.u < other.l
-        
-    def __le__(self, other):
-        if isinstance(other, int):
-            return self.u <= other
-        return self.u <= other.l
-        
-    def __gt__(self, other):
-        if isinstance(other, int):
-            return self.u > other
-        return self.u > other.l
-        
-    def __ge__(self, other):
-        if isinstance(other, int):
-            return self.u >= other
-        return self.u >= other.l
-        
-    def __str__(self):
-        return f"({self.l}, {self.u})"
-        
-    def overlap(self, other):
-        if self.l >= other.l and self.l <= other.u:
-            return True
-        if self.u >= other.l and self.u <= other.u:
-            return True
-        if self.l - other.u == 1 or other.l - self.u == 1:
-            return True
+def overlap(self, other):
+    if self[1] < other[0] - 1 or other[1] < self[0] - 1:
         return False
+    return True
+
+def add(sol, k1):
+    sol[0] -= k1
+    sol[1] -= k1
     
-    def merge(self, other):
-        self.l = min(self.l, other.l)
-        self.u = max(self.u, other.u)
+def sub(sol, k1):
+    temp = sol[0]
+    sol[0] = k1 - sol[1]
+    sol[1] = k1 - temp
+
+import tracemalloc
+tracemalloc.start()
+def stamp(pref, timestamp):
+    # print(pref, time.time() - timestamp)
+    return time.time()
+# def factorise_commands(commands):
+    # new_commands = []
+    # coefficient = 1
+    # constant = 0
+    # #a0 = 2026
+    # #a1 = a_0 + b, a0 = a1 - b
+    # #a2 = c - a1,  a0 = c - a2 + b = d - a2 
+    # #a3 = a2 + b,  a0 = d - a3 + e = g - a3
+    
+    # while commands:
+        # command = commands.pop()
+        # print("Factorising:", command)
+        # tokens = row.split(" ") #acc,=,acc|k,+|-,k|acc,if|,acc|,<|>|,k
+        # if len(tokens <
+def main():
+    
+    sols = [[2026, 2026]]
+    counter = 0
+    timestamp = time.time()
+    iters = 0
+    for row in input_data[::-1]:
+        _, process = row.split(" = ", 1)
+        sections = process.split(" if acc ")
+        a, op, b = sections[0].split(" ")
+        func = add if op == "+" else sub
+        k1 = int(b) if op == "+" else int(a)
         
-    def size(self):
-        return 1 + self.u - self.l
-
-# class 
-# class RTree:
-    # def __init__(self):
-        # self.
-
-def merge_sols_grad(l, r):
-    print("start merge", len(l), len(r))
-    if len(r) > len(l):
-        temp = r
-        r = l
-        l = temp
-    
-    l.sort()
-    r.sort()
-    
-    new = []
-    i = 0
-    j = 0
-    while i < len(l) and j < len(r):
-        if l[i].overlap(r[i]):
-            l[i].merge(r[j])
-            j += 1
-            continue
-        i = 0
-        if l[0] < r[0]:
-            while l[i] < r[0]:
-                i += 1
-            
-    print("sorted")
-
-sols = [Range(2026, 2026)]
-def merge_sols(l, r):
-    print("start merge", len(l), len(r))
-    if len(r) > len(l):
-        temp = r
-        r = l
-        l = temp
-    
-    l.sort()
-    r.sort()
-    print("sorted")
-    while r:
-        curr = r.pop(0)
-        # i = len(l) / 2
-        # step = len(l) / 4
-        # while step > 0 and i < len(l) and i < 0:
-            # if curr.overlaps(l[i]):
-                # l[i].merge(r)
-                # curr = -1
-                # break
-            # elif curr < l[i]:
-                # i += step
-            # elif curr > l[i]:
-                # i -= step
-            # step /= 2
-        for el in l:
-            # if curr.u < el:
-                # continue
-            if el.overlap(curr):
-                el.merge(curr)
-                curr = -1
-                break
-            if curr.l > el:
-                break
-        if curr != -1:
-            l.append(curr)
-    # for i in range(len(new)):
-        # print(new[i])
-    # print(new)
-    
-    l.sort()
-    i = 0
-    while i < len(l) - 1:
-        if l[i].overlap(l[i + 1]):
-            l[i].merge(l.pop(i + 1))
-            continue
-        i += 1
-    
-        
-            
-    print("end merge", len(l), len(r))
-    return l
-    
-counter = 0
-for row in input_data[::-1]:
-    print(f"{iters: >3}|{len(sols): >12}:", row)
-    iters += 1
-    _, process = row.split(" = ", 1)
-    
-    sections = process.split(" if acc ")
-    a, op, b = sections[0].split(" ")
-    if op == "+":
-        new_sols = [sol - int(b) for sol in sols]
-        # print(f"A:{registers[target]} + {b}")
-    if op == "-":
-        new_sols = [int(a) - sol for sol in sols]
-
-    
-    if len(sections) > 1:
-        condition, val = sections[1].split(" ")
-        #acc > v or acc < v
-        val = int(val)
-        for sol in sols:
-            if sol.l <= val and sol.u >= val:
-                if sol.l == sol.u:
+        if len(sections) > 1:
+            condition, val = sections[1].split(" ")
+            val = int(val)
+            k2 = k1 - val if op == "-" else val + k1
+            # print(op, k1, k2, val)
+            #throw this out and just cap the top and bottom of both lists.
+            for sol in sols:
+                if sol[0] > val or sol[1] < val:
+                    continue
+                if sol[0] == sol[1]:
                     break
-                if condition == "<":
-                    if sol.l == val:
-                        break
-                    split_point = val - 1
-                if condition == ">":
-                    if sol.u == val:
-                        break
-                    split_point = val
-                splitee = sols.pop(sols.index(sol))
-                sols.append(Range(sol.l, split_point))
-                sols.append(Range(split_point + 1, sol.u))
+                if val != sol[0]:
+                    sols.append([sol[0], val - 1])
+                if val != sol[1]:
+                    sols.append([val + 1, sol[1]])
+                sols.append([val, val])
+                sols.pop(sols.index(sol))
                 break
-        # for k in range(len(sols)):
-            # print("Row:", sols[k])
-        # for k in range(len(new_sols)):
-            # print("Row:", new_sols[k])
+            for sol in sols:
+                if sol[0] > k2 or sol[1] < k2:
+                    continue
+                if sol[0] == sol[1]:
+                    break
+                if k2 != sol[0]:
+                    sols.append([sol[0], k2 - 1])
+                if val != sol[1]:
+                    sols.append([k2 + 1, sol[1]])
+                sols.append([k2, k2])
+                sols.pop(sols.index(sol))
+                break
+            
 
-        if condition == ">":
-            # new_sols = merge_sols([sol for sol in sols if sol <= val],  [sol for sol in new_sols if sol > val])
-            # new_sols = merge_sols_grad([sol for sol in sols if sol <= val],  [sol for sol in new_sols if sol > val])
-            sols = [sol for sol in sols if sol <= val] + [sol for sol in new_sols if sol > val]
-        if condition == "<":
-            # new_sols = merge_sols([sol for sol in sols if sol >= val],  [sol for sol in new_sols if sol < val])
-            # new_sols = merge_sols_grad([sol for sol in sols if sol >= val],  [sol for sol in new_sols if sol < val])
-            sols = [sol for sol in sols if sol >= val] +  [sol for sol in new_sols if sol < val]
-    # print()
-    else:
-        sols = new_sols
-    # for k in range(len(sols)):
-        # print(sols[k])
-    
-    counter += 1
-    if counter == 10:
-        counter = 0
-        sols.sort()
+            if condition == ">":
+                if op == "+":
+                    new_sols = list((sol.copy() for sol in sols if sol[0] > k2)) #k2 = comp + b, acc2 = acc1 + b if acc1 > comp -> if acc2 - b > comp -> if acc2 > comp + b
+                if op == "-":
+                    new_sols = list((sol.copy() for sol in sols if sol[0] < k2)) #k2 = a - comp, acc2 = a - acc1 if acc1 > comp -> if a - acc2 > comp -> if acc2 < a - comp
+                sols = list((sol for sol in sols if sol[1] <= val))
+
+            if condition == "<":
+                if op == "+":
+                    new_sols = list((sol.copy() for sol in sols if sol[1] < k2))
+                if op == "-":
+                    new_sols = list((sol.copy() for sol in sols if sol[1] > k2))
+                sols = list((sol for sol in sols if sol[0] >= val))
+            timestamp = stamp("news ", timestamp)
+            for sol in new_sols:
+                func(sol, k1)
+            if not sols:
+                sols = new_sols
+            elif new_sols and new_sols[-1][1] < sols[0][0]:
+                new_sols.extend(sols)
+                sols = new_sols
+            elif new_sols:
+                sols.extend(new_sols)
+                
+                sols.sort()
+            # sols.extend(new_sols)
+            # sols.sort()
+        else:
+            for sol in sols:
+                func(sol, k1)
+            if op == "-":
+                sols = sols[::-1]
+
+        # print(f"{iters: >3}|{len(sols): >12}:", row, sols)
+
         i = 0
-        j = len(sols) - 1
-        while i < (len(sols) - 1):
+        for i in range(len(sols) - 1):
             if sols[i] == -1:
-                i += 1
                 continue
-            j = i + 1
-            while j < len(sols):
-                if sols[i].overlap(sols[j]):
-                    sols[i].merge(sols[j])
+            for j in range(i + 1, len(sols)):
+                if sols[j] == -1:
+                    continue
+                if overlap(sols[i], sols[j]):
+                    merge(sols[i], sols[j])
                     sols[j] = -1
-                elif sols[j] > sols[i]:
+                    continue
+                if sols[i][1] < sols[j][0] - 1:
                     break
-                j += 1
-            i += 1
+                break
+        print(f"{iters: >3}|{len(sols): >12}:", row)
         
         sols = [sol for sol in sols if sol != -1]
-                
-                
+        timestamp = stamp("sort :", timestamp)
+        iters += 1
     
-# for i in range(len(sols)):
-    # print(sols[i])
-print(sum([sol.size() for sol in sols]))
+    sols.sort()
+    for i in range(len(sols) - 1):
+        if sols[i] == -1:
+            continue
+        for j in range(i + 1, len(sols)):
+            if sols[j] == -1:
+                continue
+            if sols[i][1] < sols[j][0] - 1:
+                break
+            if overlap(sols[i], sols[j]):
+                merge(sols[i], sols[j])
+                sols[j] = -1
+            break
+    # for i in range(len(sols)):
+        # print(sols[i])
+    sols = [sol for sol in sols if sol != -1]
+    # print(sols)
+    print("Count:", sum([(sol[1] - sol[0] + 1) for sol in sols]))
+    
+main()
+# import profiling.tracing
+# profiling.tracing.run("main()")
+
+# should return 165945186121400
